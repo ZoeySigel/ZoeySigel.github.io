@@ -2,21 +2,26 @@ import "server-only";
 
 import { ChevronRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 
 // Render at build time; the Markdown parser is never sent to the browser.
 export function ArticleMarkdown({
   source,
   newTabLinks = false,
+  preserveLineBreaks = false,
   questionNotes,
 }: {
   source: string;
   newTabLinks?: boolean;
+  preserveLineBreaks?: boolean;
   questionNotes?: Record<string, { id: string; source: string }>;
 }) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={
+        preserveLineBreaks ? [remarkGfm, remarkBreaks] : [remarkGfm]
+      }
       components={{
         a: ({ href, title, children }) => {
           const link = (
@@ -41,6 +46,7 @@ export function ArticleMarkdown({
                 <div className="question-note-content">
                   <ArticleMarkdown
                     source={note.source}
+                    preserveLineBreaks
                     newTabLinks={newTabLinks}
                   />
                 </div>
